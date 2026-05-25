@@ -1,0 +1,25 @@
+{% extends 'event/organizer/_layout.html' %}
+
+{% block title %}Delete Event | BookMyEvent{% endblock %}
+
+{% block organizer_content %}
+<div class="card shadow-sm border-danger">
+    <div class="card-body">
+        <h1 class="h4">Delete Event</h1>
+        <p class="text-muted">You are about to delete <strong>{{ event.title }}</strong>.</p>
+
+        {% if active_bookings %}
+            <div class="alert alert-warning">
+                This event has {{ active_bookings }} active booking(s). Resolve or cancel those bookings before deleting the event.
+            </div>
+            <a href="{% url 'event:organizer_dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
+        {% else %}
+            <form method="post">
+                {% csrf_token %}
+                <button class="btn btn-danger" type="submit">Delete Event</button>
+                <a href="{% url 'event:organizer_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

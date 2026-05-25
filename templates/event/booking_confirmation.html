@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Confirmation | BookMyEvent{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+                    <div>
+                        <h1 class="h4 mb-1">Booking Details</h1>
+                        <p class="text-muted mb-0">Booking #{{ booking.id }}</p>
+                    </div>
+                    {% if booking.booking_status == 'confirmed' %}
+                        <span class="badge text-bg-success align-self-md-start">Confirmed</span>
+                    {% elif booking.booking_status == 'cancelled' %}
+                        <span class="badge text-bg-secondary align-self-md-start">Cancelled</span>
+                    {% else %}
+                        <span class="badge text-bg-warning align-self-md-start">Pending</span>
+                    {% endif %}
+                </div>
+
+                <h2 class="h5">{{ booking.event.title }}</h2>
+                <p class="text-muted">{{ booking.event.venue }} | {{ booking.event.date }} at {{ booking.event.time }}</p>
+
+                <div class="row g-3 my-3">
+                    <div class="col-md-4">
+                        <div class="booking-summary-box">
+                            <span>{{ booking.tickets }}</span>
+                            <small>Tickets</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="booking-summary-box">
+                            <span>Rs. {{ booking.event.price }}</span>
+                            <small>Price per ticket</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="booking-summary-box">
+                            <span>Rs. {{ booking.total_price }}</span>
+                            <small>Total paid</small>
+                        </div>
+                    </div>
+                </div>
+
+                <p><strong>Organizer:</strong> {{ booking.event.organizer.get_full_name|default:booking.event.organizer.username }}</p>
+                <p><strong>Booked on:</strong> {{ booking.booking_date|date:"M d, Y h:i A" }}</p>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a href="{{ booking.event.get_absolute_url }}" class="btn btn-outline-primary">View Event</a>
+                    <a href="{% url 'event:my_bookings' %}" class="btn btn-primary">My Bookings</a>
+                    {% if booking.can_cancel %}
+                        <form method="post" action="{% url 'event:cancel_booking' booking.id %}">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger" type="submit">Cancel Booking</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

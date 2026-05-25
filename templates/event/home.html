@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}BookMyEvent | Discover Events{% endblock %}
+{% block body_class %}home-dark{% endblock %}
+
+{% block content %}
+<section class="home-hero mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="hero-kicker">BookMyEvent</span>
+            <h1 class="hero-title">Book events that fit your calendar and your crowd.</h1>
+            <p class="hero-copy">
+                Discover concerts, workshops, conferences, festivals, and local experiences from one clean Django booking platform.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'event:event_list' %}" class="btn btn-primary btn-lg">Explore Events</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'event:profile' %}" class="btn btn-outline-light btn-lg">Profile</a>
+                    {% if user.role == 'organizer' %}
+                        <a href="{% url 'event:organizer_dashboard' %}" class="btn btn-outline-info btn-lg">Organizer</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'event:logout' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-warning btn-lg" type="submit">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'event:login' %}" class="btn btn-outline-light btn-lg">Login</a>
+                    <a href="{% url 'event:register' %}" class="btn btn-outline-warning btn-lg">Register</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="hero-stat-panel">
+                <div>
+                    <span class="stat-number">{{ upcoming_events|length }}</span>
+                    <span class="stat-label">Upcoming events</span>
+                </div>
+                <div>
+                    <span class="stat-number">{{ featured_events|length }}</span>
+                    <span class="stat-label">Featured picks</span>
+                </div>
+                <div>
+                    <span class="stat-number">24/7</span>
+                    <span class="stat-label">Online booking</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="home-section mb-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+        <div>
+            <span class="section-kicker">Featured</span>
+            <h2 class="section-title">Freshly added events</h2>
+        </div>
+        <a href="{% url 'event:event_list' %}" class="btn btn-outline-light btn-sm">View all events</a>
+    </div>
+
+    <div class="row g-4">
+        {% for event in featured_events %}
+            <div class="col-md-6 col-lg-4">
+                {% include 'event/partials/event_card.html' with card_style='dark' %}
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="empty-dark">No featured events yet. Add events from the admin panel to show them here.</div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="home-section">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+        <div>
+            <span class="section-kicker">Upcoming</span>
+            <h2 class="section-title">Events coming soon</h2>
+        </div>
+        {% if user.is_authenticated and user.role == 'organizer' %}
+            <a href="{% url 'event:organizer_event_create' %}" class="btn btn-primary btn-sm">Create event</a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        {% for event in upcoming_events %}
+            <div class="col-md-6 col-lg-4">
+                {% include 'event/partials/event_card.html' with card_style='dark' %}
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="empty-dark">No upcoming events have been added yet.</div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

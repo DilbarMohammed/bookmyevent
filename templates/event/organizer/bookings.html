@@ -1,0 +1,77 @@
+{% extends 'event/organizer/_layout.html' %}
+
+{% block title %}Organizer Bookings | BookMyEvent{% endblock %}
+
+{% block organizer_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Bookings</h1>
+        <p class="text-muted mb-0">Track bookings and revenue for your events.</p>
+    </div>
+    <div class="organizer-revenue-pill">Revenue: Rs. {{ total_revenue }}</div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Event Statistics</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Bookings</th>
+                        <th>Tickets Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in event_stats %}
+                        <tr>
+                            <td>{{ event.title }}</td>
+                            <td>{{ event.booking_count|default:0 }}</td>
+                            <td>{{ event.tickets_sold|default:0 }}</td>
+                            <td>Rs. {{ event.revenue|default:0 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No events found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">All Bookings</h2>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Event</th>
+                        <th>Tickets</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.user.username }}</td>
+                            <td>{{ booking.event.title }}</td>
+                            <td>{{ booking.tickets }}</td>
+                            <td>Rs. {{ booking.total_price }}</td>
+                            <td>{{ booking.get_booking_status_display }}</td>
+                            <td>{{ booking.booking_date|date:"M d, Y" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">No bookings found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

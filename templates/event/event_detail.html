@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} | BookMyEvent{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'event:event_list' %}" class="btn btn-outline-secondary btn-sm">Back to Events</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        {% if event.image %}
+            <img src="{{ event.image.url }}" class="img-fluid rounded event-detail-image" alt="{{ event.title }}">
+        {% else %}
+            <div class="event-detail-image event-card-placeholder rounded d-flex align-items-center justify-content-center">
+                <span>{{ event.category|title }}</span>
+            </div>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2 mt-3 mb-2">
+            <span class="badge text-bg-primary">{{ event.category|title }}</span>
+            {% if event.is_available %}
+                <span class="badge text-bg-success">Seats available</span>
+            {% else %}
+                <span class="badge text-bg-danger">Sold out</span>
+            {% endif %}
+        </div>
+
+        <h1 class="h2">{{ event.title }}</h1>
+        <p class="text-muted mb-2">{{ event.venue }} | {{ event.date }} at {{ event.time }}</p>
+        <p class="text-muted">Organized by {{ event.organizer.get_full_name|default:event.organizer.username }}</p>
+        <p>{{ event.description }}</p>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Book Tickets</h2>
+                <p class="mb-1"><strong>Price:</strong> Rs. {{ event.price }}</p>
+                <p class="mb-1"><strong>Total seats:</strong> {{ event.total_seats }}</p>
+                <p class="mb-3"><strong>Available seats:</strong> {{ event.available_seats }}</p>
+
+                {% if not user.is_authenticated %}
+                    <div class="alert alert-info">
+                        Please login to book tickets for this event.
+                    </div>
+                    <a href="{% url 'event:login' %}?next={{ request.path }}" class="btn btn-primary w-100">Login to Book</a>
+                {% elif existing_booking %}
+                    <div class="alert alert-success">
+                        You already have an active booking for this event.
+                    </div>
+                    <a href="{% url 'event:booking_confirmation' existing_booking.id %}" class="btn btn-outline-primary w-100">View Booking</a>
+                {% elif event.is_available %}
+                    <form method="post" action="{% url 'event:book_event' event.slug %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.tickets.id_for_label }}">Tickets</label>
+                            {{ form.tickets }}
+                            {% for error in form.tickets.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <button class="btn btn-primary w-100" type="submit">Confirm Booking</button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-danger mb-0">This event is sold out.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
